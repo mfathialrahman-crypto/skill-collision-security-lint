@@ -41,7 +41,7 @@ def _lint_frontmatter(tmp_path: Path, frontmatter: str):
     skill_dir = tmp_path / "synthetic-skill"
     skill_dir.mkdir()
     (skill_dir / "SKILL.md").write_text(
-        f"---\\n{frontmatter}\\n---\\nSynthetic skill body.\\n",
+        f"---\n{frontmatter}\n---\nSynthetic skill body.\n",
         encoding="utf-8",
     )
     return lint_path(skill_dir)
