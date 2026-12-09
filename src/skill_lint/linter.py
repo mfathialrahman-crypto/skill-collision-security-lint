@@ -124,8 +124,13 @@ def lint_skill_md(path: Path) -> list[dict[str, Any]]:
     try:
         meta, body = _load_skill_md(path)
     except ValueError as exc:
-        return [{"check": "frontmatter-valid", "ok": False, "message": str(exc)}]
-    results.append({"check": "frontmatter-valid", "ok": True, "message": "valid mapping"})
+        text = path.read_text(encoding="utf-8")
+        parts = text.split("---", 2)
+        body = parts[2] if text.startswith("---") and len(parts) >= 3 else text
+        meta = {}
+        results.append({"check": "frontmatter-valid", "ok": False, "message": str(exc)})
+    else:
+        results.append({"check": "frontmatter-valid", "ok": True, "message": "valid mapping"})
     scanned = f"{meta.get('description') or ''}\n{body}"
 
     name = meta.get("name")
