@@ -36,3 +36,40 @@ def test_unsafe_patterns_detected():
     assert any("base64" in r["check"] and not r["ok"] for r in results)
     # yaml.load without SafeLoader should be flagged
     assert any("yaml.load" in r["check"] and not r["ok"] for r in results)
+
+def _lint_frontmatter(tmp_path: Path, frontmatter: str):
+    skill_dir = tmp_path / "synthetic-skill"
+    skill_dir.mkdir()
+    (skill_dir / "SKILL.md").write_text(
+        f"---\n{frontmatter}\n---\nSynthetic skill body.\n",
+        encoding="utf-8",
+    )
+    return lint_path(skill_dir)
+
+
+def test_yaml_sequence_frontmatter_is_reported_without_crash(tmp_path):
+    results = _lint_frontmatter(tmp_path, "- item")
+    failure = next(r for r in results if r["check"] == "frontmatter-valid")
+    assert failure["ok"] is False
+    assert "mapping" in failure["message"]
+
+
+def test_yaml_scalar_frontmatter_is_reported_without_crash(tmp_path):
+    results = _lint_frontmatter(tmp_path, "hello")
+    failure = next(r for r in results if r["check"] == "frontmatter-valid")
+    assert failure["ok"] is False
+    assert "mapping" in failure["message"]
+
+
+def test_malformed_yaml_frontmatter_is_reported_without_crash(tmp_path):
+    results = _lint_frontmatter(tmp_path, "name: [unterminated")
+    failure = next(r for r in results if r["check"] == "frontmatter-valid")
+    assert failure["ok"] is False
+    assert "invalid YAML frontmatter" in failure["message"]
+
+
+def test_empty_yaml_frontmatter_remains_an_empty_mapping(tmp_path):
+    results = _lint_frontmatter(tmp_path, "")
+    validation = next(r for r in results if r["check"] == "frontmatter-valid")
+    assert validation["ok"] is True
+    assert any(r["check"] == "name-present" and not r["ok"] for r in results)
