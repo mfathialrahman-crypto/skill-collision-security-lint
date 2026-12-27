@@ -58,9 +58,13 @@ def _load_skill_md(path: Path) -> tuple[dict[str, Any], str]:
     if len(parts) < 3:
         return {}, text
     try:
-        meta = yaml.safe_load(parts[1]) or {}
-    except yaml.YAMLError:
+        meta = yaml.safe_load(parts[1])
+    except yaml.YAMLError as exc:
+        raise ValueError(f"invalid YAML frontmatter: {exc}") from exc
+    if meta is None:
         meta = {}
+    elif not isinstance(meta, dict):
+        raise ValueError("YAML frontmatter must be a mapping")
     body = parts[2]
     return meta, body
 
@@ -117,7 +121,16 @@ def _append_pattern_checks(
 
 def lint_skill_md(path: Path) -> list[dict[str, Any]]:
     results: list[dict[str, Any]] = []
-    meta, body = _load_skill_md(path)
+    try:
+        meta, body = _load_skill_md(path)
+    except ValueError as exc:
+        text = path.read_text(encoding="utf-8")
+        parts = text.split("---", 2)
+        body = parts[2] if text.startswith("---") and len(parts) >= 3 else text
+        meta = {}
+        results.append({"check": "frontmatter-valid", "ok": False, "message": str(exc)})
+    else:
+        results.append({"check": "frontmatter-valid", "ok": True, "message": "valid mapping"})
     scanned = f"{meta.get('description') or ''}\n{body}"
 
     name = meta.get("name")
