@@ -52,20 +52,22 @@ EXFIL_PATTERNS = [
 
 def _load_skill_md(path: Path) -> tuple[dict[str, Any], str]:
     text = path.read_text(encoding="utf-8")
-    if not text.startswith("---"):
+    # Frontmatter delimiters must occupy their own lines. A leading but
+    # unterminated delimiter is invalid, not an empty/valid metadata block.
+    if not re.match(r"\\A---[ \\t]*(?:\\r?\\n)", text):
         return {}, text
-    parts = text.split("---", 2)
-    if len(parts) < 3:
-        return {}, text
+    match = re.match(r"\\A---[ \\t]*\\r?\\n(.*?)\\r?\\n---[ \\t]*(?:\\r?\\n|\\Z)", text, re.DOTALL)
+    if match is None:
+        raise ValueError("unterminated YAML frontmatter: missing closing --- delimiter")
     try:
-        meta = yaml.safe_load(parts[1])
+        meta = yaml.safe_load(match.group(1))
     except yaml.YAMLError as exc:
         raise ValueError(f"invalid YAML frontmatter: {exc}") from exc
     if meta is None:
         meta = {}
     elif not isinstance(meta, dict):
         raise ValueError("YAML frontmatter must be a mapping")
-    body = parts[2]
+    body = text[match.end():]
     return meta, body
 
 
@@ -125,8 +127,8 @@ def lint_skill_md(path: Path) -> list[dict[str, Any]]:
         meta, body = _load_skill_md(path)
     except ValueError as exc:
         text = path.read_text(encoding="utf-8")
-        parts = text.split("---", 2)
-        body = parts[2] if text.startswith("---") and len(parts) >= 3 else text
+        closing = re.search(r"(?m)^---[ \\t]*$", text[4:]) if text.startswith("---") else None
+        body = text[4 + closing.end():] if closing else text
         meta = {}
         results.append({"check": "frontmatter-valid", "ok": False, "message": str(exc)})
     else:
@@ -165,7 +167,7 @@ def lint_skill_md(path: Path) -> list[dict[str, Any]]:
                 else:
                     results.append({"check": f"description-forbidden-{bad!r}", "ok": True, "message": "clean"})
 
-    _append_pattern_checks(results, body, DANGEROUS_PATTERNS)
+    _append_pattern_checks(results, scanned, DANGEROUS_PATTERNS)
 
     explicit = _explicit_unsafe_loader(body)
     results.append(
