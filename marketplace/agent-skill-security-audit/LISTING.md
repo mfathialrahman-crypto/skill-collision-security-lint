@@ -23,6 +23,9 @@ Provide one skill folder or a set of skill files. Ask the agent to run the Agent
 - Review of prompt-injection and permission boundaries.
 - Comparing skill descriptions before adding them to an agent environment.
 
+### Sample output
+See the [synthetic sample audit report](./examples/sample-report.md). It demonstrates evidence, severity, confidence, limitations, and a NOT READY verdict without using real secrets or executing code.
+
 ### Requirements
 The agent must be able to read the files you provide. This skill does not require API keys or network access.
 
