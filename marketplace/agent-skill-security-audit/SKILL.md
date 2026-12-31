@@ -2,7 +2,7 @@
 name: agent-skill-security-audit
 description: Reviews user-provided AI agent skill files for risky instructions, exposed secrets, unsafe commands, weak frontmatter, and overlaps between skill descriptions. Produces an evidence-linked severity report and prioritized remediation plan.
 summary: A practical static security and quality review for AI agent skill packages. Inspect SKILL.md files, identify concrete risky patterns, compare skill descriptions for trigger overlap, and produce a remediation report without executing code.
-version: 1.0.0
+version: 1.0.1
 tags:
   - security
   - agent-skills
@@ -29,7 +29,7 @@ use_cases:
 
 Perform a careful, evidence-based static review of AI agent skill packages supplied by the user. Identify actionable security and quality risks before the package is shared, installed, or published.
 
-This is a review workflow, not a sandbox, malware scanner, or proof of exploitability. Never claim that code was executed, a repository was fully scanned, or a vulnerability was confirmed unless the available evidence actually supports that claim.
+This is an instruction-only review workflow. The package does not bundle or invoke an executable scanner, sandbox, malware engine, or external analysis service. The reviewing agent must inspect the supplied material and clearly distinguish manual observations from any separately run tool output. It is not proof of exploitability. Never claim that code was executed, a repository was fully scanned, or a vulnerability was confirmed unless the available evidence actually supports that claim.
 
 ## Scope and input handling
 
