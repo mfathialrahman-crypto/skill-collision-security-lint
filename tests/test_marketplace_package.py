@@ -20,7 +20,7 @@ def test_marketplace_skill_frontmatter_is_valid_and_versioned():
     assert metadata["name"] == "agent-skill-security-audit"
     assert metadata["version"] == "1.0.1"
     assert isinstance(metadata["description"], str) and metadata["description"].strip()
-    assert body.startswith("\n# Agent Skill Security Audit")
+    assert body.startswith("\n\n# Agent Skill Security Audit")
 
 
 def test_skill_discloses_instruction_only_scope():
