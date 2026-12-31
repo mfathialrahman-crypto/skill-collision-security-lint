@@ -54,9 +54,9 @@ def _load_skill_md(path: Path) -> tuple[dict[str, Any], str]:
     text = path.read_text(encoding="utf-8")
     # Frontmatter delimiters must occupy their own lines. A leading but
     # unterminated delimiter is invalid, not an empty/valid metadata block.
-    if not re.match(r"\\A---[ \\t]*(?:\\r?\\n)", text):
+    if not re.match(r"\A---[ \t]*(?:\r?\n)", text):
         return {}, text
-    match = re.match(r"\\A---[ \\t]*\\r?\\n(.*?)\\r?\\n---[ \\t]*(?:\\r?\\n|\\Z)", text, re.DOTALL)
+    match = re.match(r"\A---[ \t]*\r?\n(.*?)\r?\n---[ \t]*(?:\r?\n|\Z)", text, re.DOTALL)
     if match is None:
         raise ValueError("unterminated YAML frontmatter: missing closing --- delimiter")
     try:
