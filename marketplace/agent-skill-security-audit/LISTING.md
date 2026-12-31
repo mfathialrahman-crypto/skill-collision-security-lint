@@ -4,10 +4,10 @@
 Agent Skill Security Audit
 
 ## Summary
-A structured static security and quality review for AI agent skill packages. Find risky instructions, credential exposure, unsafe command patterns, frontmatter issues, and overlapping skill triggers—with evidence and prioritized fixes.
+An instruction-only workflow for a careful, agent-assisted static review of AI agent skill packages. It guides inspection of risky instructions, visible credential exposure, unsafe command patterns, frontmatter issues, and overlapping skill triggers—with evidence and prioritized fixes. It does not bundle or invoke an automated scanner or sandbox.
 
 ## Description
-AI agent skills can contain unsafe instructions, exposed credentials, risky shell commands, or descriptions that overlap with other skills. This skill guides an evidence-based review of the files you provide and turns observations into a clear remediation plan.
+AI agent skills can contain unsafe instructions, exposed credentials, risky shell commands, or descriptions that overlap with other skills. This instruction-only package guides an agent through an evidence-based review of the files you provide and turns observations into a clear remediation plan. It does not include a scanner executable, sandbox, or automatic detection engine; findings depend on the reviewing agent's inspection and the evidence supplied.
 
 ### What it does
 - Reviews SKILL.md frontmatter, naming, descriptions, and referenced files.
@@ -27,7 +27,7 @@ Provide one skill folder or a set of skill files. Ask the agent to run the Agent
 See the [synthetic sample audit report](./examples/sample-report.md). It demonstrates evidence, severity, confidence, limitations, and a NOT READY verdict without using real secrets or executing code.
 
 ### Requirements
-The agent must be able to read the files you provide. This skill does not require API keys or network access.
+The reviewing agent must be able to read the files you provide. This skill does not require API keys or network access. It is a prompt/workflow package, not a standalone Python scanner or command-line application.
 
 ### Limitations
 - Static inspection only; it does not execute code or perform sandboxed malware analysis.
