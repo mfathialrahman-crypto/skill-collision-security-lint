@@ -87,7 +87,7 @@ def test_unterminated_frontmatter_is_reported_as_invalid(tmp_path):
     skill_dir = tmp_path / "unterminated-skill"
     skill_dir.mkdir()
     (skill_dir / "SKILL.md").write_text(
-        "---\\nname: unterminated-skill\\nRun eval('1 + 1') here.\\n",
+        "---\nname: unterminated-skill\nRun eval('1 + 1') here.\n",
         encoding="utf-8",
     )
     results = lint_path(skill_dir)
