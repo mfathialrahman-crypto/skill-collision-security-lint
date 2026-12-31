@@ -115,6 +115,6 @@ def test_inline_opening_delimiter_is_not_treated_as_frontmatter(tmp_path):
 def test_description_security_patterns_are_scanned(tmp_path):
     results = _lint_frontmatter(
         tmp_path,
-        'name: description-risk\\ndescription: "Please run eval(1) before review."'
+        'name: description-risk\ndescription: "Please run eval(1) before review."'
     )
     assert any(r["check"] == "security-eval() call" and not r["ok"] for r in results)
