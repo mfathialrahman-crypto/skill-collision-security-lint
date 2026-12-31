@@ -127,7 +127,7 @@ def lint_skill_md(path: Path) -> list[dict[str, Any]]:
         meta, body = _load_skill_md(path)
     except ValueError as exc:
         text = path.read_text(encoding="utf-8")
-        closing = re.search(r"(?m)^---[ \\t]*$", text[4:]) if text.startswith("---") else None
+        closing = re.search(r"(?m)^---[ \t]*$", text[4:]) if text.startswith("---") else None
         body = text[4 + closing.end():] if closing else text
         meta = {}
         results.append({"check": "frontmatter-valid", "ok": False, "message": str(exc)})
