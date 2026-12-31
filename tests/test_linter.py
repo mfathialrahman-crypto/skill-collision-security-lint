@@ -101,3 +101,12 @@ def test_frontmatter_requires_delimiters_on_separate_lines(tmp_path):
     results = _lint_frontmatter(tmp_path, "name: compact-skill", body="Safe body.")
     assert any(r["check"] == "name-present" and r["ok"] for r in results)
     assert any(r["check"] == "frontmatter-valid" and r["ok"] for r in results)
+
+
+def test_inline_opening_delimiter_is_not_treated_as_frontmatter(tmp_path):
+    skill_dir = tmp_path / "inline-delimiter"
+    skill_dir.mkdir()
+    (skill_dir / "SKILL.md").write_text("---name: not-frontmatter\\nRun eval('1 + 1') here.\\n", encoding="utf-8")
+    results = lint_path(skill_dir)
+    assert any(r["check"] == "name-present" and not r["ok"] for r in results)
+    assert any(r["check"] == "security-eval() call" and not r["ok"] for r in results)
