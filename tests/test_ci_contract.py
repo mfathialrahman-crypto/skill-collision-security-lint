@@ -23,3 +23,12 @@ def test_dependencies_are_exact_pins():
         assert pin in text, pin
     dep_lines = [line for line in text.splitlines() if "==" in line and "version" not in line]
     assert dep_lines and all(">=" not in line for line in dep_lines)
+
+
+def test_component_versions_match_project_version():
+    project = (ROOT / "pyproject.toml").read_text(encoding="utf-8")
+    lint = (ROOT / "src" / "skill_lint" / "__init__.py").read_text(encoding="utf-8")
+    collision = (ROOT / "src" / "skill_collision" / "__init__.py").read_text(encoding="utf-8")
+    assert 'version = "0.1.3"' in project
+    assert '__version__ = "0.1.3"' in lint
+    assert '__version__ = "0.1.1"' in collision
