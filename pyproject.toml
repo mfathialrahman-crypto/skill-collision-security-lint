@@ -19,7 +19,7 @@ skill-lint = "skill_lint.cli:main"
 skill-collision = "skill_collision.cli:main"
 
 [build-system]
-requires = ["setuptools==79.0.1"]
+requires = ["setuptools==84.2.1"]
 build-backend = "setuptools.build_meta"
 
 [tool.setuptools.packages.find]
